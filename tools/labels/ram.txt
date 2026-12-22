@@ -1,0 +1,144 @@
+; ADDR NAME [SIZE] ; comment
+0000 tmp0 ; scratch
+0001 tmp1 ; scratch
+0002 tmp2 ; scratch
+0003 tmpBit ; bit mask while a glyph is drawn
+0004 spriteAttr ; OAM attribute of the next sprite; background palette of a block
+0005 nameTableHi ; added to a mapBuffer address high byte: $1C = name table $2000, $24 = $2800
+0006 padHeld 2 ; buttons held, players 1 and 2
+0008 padNew 2 ; buttons pressed in this frame
+000A ticks64 ; incremented every 64 frames (about once a second)
+000B frameCounter ; incremented by NMI
+000C ppuQueueLen ; bytes used in ppuQueue
+000D oamIndex ; offset of the next free sprite in oamBuffer
+000E oamStep ; +4 or -4: alternates every frame so that sprites flicker evenly
+000F randomSeed ; last random number
+0010 randomIndex ; zero page byte mixed into the next random number
+0011 strPtr 2 ; pointer: string, map tile, jump target
+0013 txtPtr 2 ; pointer: second string / map pointer
+0015 score1 8 ; player 1 score, 7 digits, $FF
+001D score2 8 ; player 2 score
+0025 lineScore1 8 ; points of one line of the tally, player 1
+002D lineScore2 8 ; points of one line of the tally, player 2
+0035 pointDigits 8 ; number to print or to add, 7 digits, $FF
+003D hiScore 8 ; 7 digits, $FF
+0045 shovelTimer ; seconds of steel wall around the base left
+0046 stageSet ; 0 = stages 1-35, 1 = after stage 35 (enemies of stage 35), 2 = demo
+0047 pixelX ; position of a sprite or bullet point; in DrawBlock tile column; PutTile saves X here
+0048 pixelY ; same, y / tile row
+0049 pickupIndex ; player tested against the power-up
+004A secretCounter ; hidden message: + $10 / - 1 with pad 2
+004B constructionCount ; times Start was pressed in the construction mode, 0 = field not edited
+004C stageSelected ; not 0: no more stage selection until the game is over
+004D bgPaletteRequest ; palette set for NMI, bit 7 = none
+004F scrollY ; vertical scroll of the next frame
+0050 scrollNameTable ; name table bits of PPUCTRL
+0051 lives 2 ; tanks left, players 1 and 2, including the one in play
+0053 spriteTile ; tile of the next 8x16 sprite
+0054 savedX ; sprite position kept by DrawSprite16; BulletsVsMap: |y| offset across the flight path
+0055 savedY ; same; BulletsVsMap: |x| offset across the flight path
+0056 posX ; working position: new tank position, text position in pixels, map loader
+0057 posY ; same, y; also the row counter of the curtain
+0058 probeFront ; offset to the leading edge of the tank
+0059 probeSide ; offset to its corner
+005A loopIndex ; main loop counter: tank, bullet, player or line number
+005B loopIndex2 ; inner loop counter: the bullet tested against loopIndex
+005C blockType ; construction mode
+005D tallyCount1 ; also: x position of a brick letter
+005E tallyCount2 ; also: y position of a brick letter
+005F textIndex ; next character of a brick text
+0060 tileBias ; added by DrawTextBiased (digits)
+0062 pickupTimer ; frames the points are shown after a power-up was taken
+0063 curtainTile ; 0 = show the map
+0064 steerX ; also: distance to the second bullet point, y
+0065 steerY ; also: distance to the second bullet point, x
+0066 extraLifeGiven 2 ; 1 = player already got the 20000 points life
+0068 baseState ; $80 = intact, $27..1 = exploding, 0 = lost
+0069 explosionTiles ; tile offset of the big explosion
+006A spawnPoint ; last enemy spawn point 0..2
+006B showZeroScore ; not 0: a score of 0 is printed as 00
+006C lastEnemySlot ; 5 = four enemies at once, 7 = six (2 players, construction)
+006D paused ; 1 = game paused
+006E spritePriority ; $20 = sprites on trees go behind the background
+006F stunTimer 2 ; player hit by the other player
+0071 targetX ; point an enemy (or a demo player) drives to
+0072 targetY ; same, y
+0073 kills1 4 ; tanks destroyed by player 1, by type
+0077 kills2 4 ; tanks destroyed by player 2, by type
+007B cursorRepeat ; construction mode: frames a direction is held
+007C tallyActive ; 1 = the current line of the points screen is still counting
+007D totalKills1 ; points screen: all tanks of player 1
+007E totalKills2 ; points screen: all tanks of player 2
+007F enemiesToSpawn ; enemies that have not appeared yet, also the number of the next icon to erase
+0080 enemiesLeft ; enemies not destroyed yet; 0 ends the stage
+0081 blockPlaced ; the first press of A / B places the current block, the next ones change it
+0082 spawnTimer ; frames until the next enemy
+0083 menuChoice ; 0 = 1 player, 1 = 2 players, 2 = construction
+0084 spawnInterval ; frames between two enemies; also decides when enemies turn to the players and the base
+0085 stageNumber ; $FF = demo stage while it is loaded
+0086 powerupX ; 0 = no power-up
+0087 powerupY ; centre of the power-up
+0088 powerupType ; POWERUP_x, $FF while a free position is searched
+0089 shieldTimer 2 ; seconds of invulnerability, players 1 and 2
+008B enemyGroupLeft 4 ; tanks still to come per enemy group
+008F enemyGroup ; current enemy group 0..3 of the stage
+0090 tankX 8 ; slots 0-1 = players, 2-7 = enemies; tank 0 is also the menu and construction cursor
+0098 tankY 8 ; centre of the tank
+00A0 tankState 8 ; bits 7-4 = state, bits 3-0 = direction or phase counter
+00A8 tankType 8 ; bits 7-5 = type, bit 2 = carries a power-up, bits 1-0 = armour
+00B0 tankTrack 8 ; 0 / 4: animation of the tracks
+00B8 bulletX 10 ; slots 0-7 = first bullet of each tank, 8-9 = second bullet of the players
+00C2 bulletY 10 ; same slots as bulletX
+00CC bulletState 10 ; bits 7-4: 4 = flying, 3-1 = exploding; bits 1-0 = direction
+00D6 bulletPower 10 ; bit 0 = fast, bit 1 = destroys steel
+00E0 tankMapLo 8 ; map address of the tank's tiles
+00E8 tankMapHi 8 ; bits 1-0 = high byte, bit 7 / 6 = covers two columns / rows
+00F0 sndRecPtr 2 ; record of the current sound
+00F2 sndDataPtr 2 ; start of the data of the current sound
+00F4 sndIndex ; current sound 0..27
+00F5 sndLimit ; number of sounds to process: 1 while paused
+00F6 sndLoopCount 3 ; passes done, for the commands SND_LOOP0-2
+00F9 sndChannelBusy 4 ; 1 = a sound with a lower number already uses the channel
+00FD sndTmp 2 ; note period, jump address, loop counter
+0100 freezeTimer ; clock power-up, seconds
+0101 playerUpgrade 2 ; tank type of the players ($00, $20, $40, $60 = stars)
+0103 slideTimer 2 ; bit 7 = on ice, bits 4-0 = steps left to slide; stands still while the player drives
+0105 gameOverX ; moving GAME OVER text
+0106 gameOverY ; same, y; $F0 = below the screen
+0107 gameOverDir ; direction the text moves in: DIR_x
+0108 gameOverTimer ; counts down every 16 frames; 0 = no text
+0109 debugAddr ; only used by the unused routine DebugShowZeroPage
+0110 bootSignature 16 ; copy of BootSignature: a reset keeps it, a power-on does not
+0180 ppuQueue 128 ; records for NMI: address high, low, tiles, $FF; $FF $FF = tile $FF
+0200 oamBuffer 256 ; sprites, sent by OAM DMA in every NMI
+0300 sndTrigger ; start flags, one per sound: write 1 to start. This one: pause
+0301 sndStageStart1 ; stage start melody, three channels
+0302 sndStageStart2 ; second channel
+0303 sndStageStart3 ; third channel
+0304 sndExtraLife1 ; extra life, two channels
+0305 sndExtraLife2 ; second channel
+0306 sndPowerupTaken ; power-up picked up
+0307 sndBigExplosion ; player tank or base destroyed
+0308 sndUnused08 ; nothing starts it
+0309 sndPowerupAppears ; flashing tank hit
+030A sndEnemyExplosion ; enemy destroyed
+030B sndBaseLost ; base destroyed, together with sndBigExplosion
+030C sndHitBrick ; player bullet hits a brick wall or breaks steel
+030D sndHitSteel ; player bullet hits steel or the border
+030E sndHitArmor ; armoured tank hit but not destroyed
+030F sndShot ; player fires
+0310 sndIce ; player starts to move on ice
+0311 sndEnginePlayer ; a player is moving; loops until cleared
+0312 sndEngineIdle ; engine of a stage; loops until cleared
+0313 sndTally1 ; points screen: one tank counted
+0314 sndTally2 ; second channel
+0315 sndHiScore1 ; new hi-score, three channels
+0316 sndHiScore2 ; second channel
+0317 sndHiScore3 ; third channel
+0318 sndGameOver1 ; GAME OVER screen, three channels
+0319 sndGameOver2 ; second channel
+031A sndGameOver3 ; third channel
+031B sndBonus ; points screen: 1000 points bonus
+031C sndRecords 224 ; 28 records of 8 bytes: channel, registers 0-3, data position, note length, counter
+0400 mapBuffer 960 ; copy of the name table: collision map
+07C0 attrBuffer 64 ; copy of the attribute table

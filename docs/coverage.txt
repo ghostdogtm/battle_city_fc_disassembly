@@ -1,0 +1,167 @@
+Game PRG coverage ($C000-$FFFF, 16384 bytes)
+
+code (CDL)       10219
+code (traced)      156
+data              5795
+word tables        214
+unknown              0
+
+Unknown runs:
+
+Traced code (not in CDL):
+  $EA76-$EA77
+  $EAEC-$EAED
+  $EB37-$EB38
+
+Detected word tables (start, words, strong, weak, rts-adj, referenced):
+  $CA69   3   3   0 0 True
+
+Immediate pairs #<label/#>label: 72
+  $C3EB >TxtBattle
+  $C3EF <TxtBattle
+  $C3FE >TxtCity
+  $C402 <TxtCity
+  $C463 >TxtHiscoreBig
+  $C467 <TxtHiscoreBig
+  $C4B8 >TxtThisProgramWas
+  $C4BC <TxtThisProgramWas
+  $C4CA >TxtWrittenBy
+  $C4CE <TxtWrittenBy
+  $C4DC >TxtOpenReach
+  $C4E0 <TxtOpenReach
+  $C4EE >TxtWhoLovesNoriko
+  $C4F2 <TxtWhoLovesNoriko
+  $C500 >TxtDot
+  $C504 <TxtDot
+  $C512 >TxtDot
+  $C516 <TxtDot
+  $C524 >TxtDot
+  $C528 <TxtDot
+  $C536 >TxtDot
+  $C53A <TxtDot
+  $C548 >TxtDot
+  $C54C <TxtDot
+  $C5F1 >TxtGame
+  $C5F5 <TxtGame
+  $C604 >TxtOver
+  $C608 <TxtOver
+  $C7D2 >TxtLifeIcon
+  $C7D6 <TxtLifeIcon
+  $C7F2 >TxtLifeIcon
+  $C7F6 <TxtLifeIcon
+  $C830 >TxtPlayer1Lives
+  $C834 <TxtPlayer1Lives
+  $C849 >TxtPlayer2Lives
+  $C84D <TxtPlayer2Lives
+  $C85C >TxtFlagTop
+  $C860 <TxtFlagTop
+  $C86B >TxtFlagBottom
+  $C86F <TxtFlagBottom
+  $C8A5 >TxtEnemyIcon
+  $C8A9 <TxtEnemyIcon
+  $C8B4 >TxtEnemyIconGone
+  $C8B8 <TxtEnemyIconGone
+  $CAF5 >RowBaseBrick1
+  $CAF9 <RowBaseBrick1
+  $CB04 >RowBaseBrick2
+  $CB08 <RowBaseBrick2
+  $CB13 >RowBaseBrick3
+  $CB17 <RowBaseBrick3
+  $CB22 >RowBaseBrick4
+  $CB26 <RowBaseBrick4
+  $CB5D >RowEagleTop
+  $CB61 <RowEagleTop
+  $CB6C >RowEagleBottom
+  $CB70 <RowEagleBottom
+  $CB9E >RowBaseSteel1
+  $CBA2 <RowBaseSteel1
+  $CBAD >RowBaseSteel2
+  $CBB1 <RowBaseSteel2
+  $CBBC >RowBaseSteel3
+  $CBC0 <RowBaseSteel3
+  $CBCB >RowBaseSteel4
+  $CBCF <RowBaseSteel4
+  $CC08 >RowEagleLostTop
+  $CC0C <RowEagleLostTop
+  $CC17 >RowEagleLostBottom
+  $CC1B <RowEagleLostBottom
+  $CE5E >TxtBonus
+  $CE62 <TxtBonus
+  $CE6D >TxtPts
+  $CE71 <TxtPts
+  $CEB9 >TxtBonus
+  $CEBD <TxtBonus
+  $CEC8 >TxtPts
+  $CECC <TxtPts
+  $CF21 >TxtHiScore
+  $CF25 <TxtHiScore
+  $CF3C >TxtStage
+  $CF40 <TxtStage
+  $CF5F >TxtPlayer1
+  $CF63 <TxtPlayer1
+  $CF7A >TxtArrowLeft
+  $CF7E <TxtArrowLeft
+  $CF89 >TxtArrowLeft
+  $CF8D <TxtArrowLeft
+  $CF98 >TxtArrowLeft
+  $CF9C <TxtArrowLeft
+  $CFA7 >TxtArrowLeft
+  $CFAB <TxtArrowLeft
+  $CFBD >TxtPlayer2
+  $CFC1 <TxtPlayer2
+  $CFD8 >TxtArrowRight
+  $CFDC <TxtArrowRight
+  $CFE7 >TxtArrowRight
+  $CFEB <TxtArrowRight
+  $CFF6 >TxtArrowRight
+  $CFFA <TxtArrowRight
+  $D005 >TxtArrowRight
+  $D009 <TxtArrowRight
+  $D017 >TxtPts
+  $D01B <TxtPts
+  $D026 >TxtPts
+  $D02A <TxtPts
+  $D035 >TxtPts
+  $D039 <TxtPts
+  $D044 >TxtPts
+  $D048 <TxtPts
+  $D05A >TxtPts
+  $D05E <TxtPts
+  $D069 >TxtPts
+  $D06D <TxtPts
+  $D078 >TxtPts
+  $D07C <TxtPts
+  $D087 >TxtPts
+  $D08B <TxtPts
+  $D099 >TxtLine
+  $D09D <TxtLine
+  $D0A8 >TxtTotal
+  $D0AC <TxtTotal
+  $D191 >TxtBattle
+  $D195 <TxtBattle
+  $D1A4 >TxtCity
+  $D1A8 <TxtCity
+  $D1B9 >TxtPlayer1Dash
+  $D1BD <TxtPlayer1Dash
+  $D1D4 >TxtHiDash
+  $D1D8 <TxtHiDash
+  $D1F3 >TxtPlayer2Dash
+  $D1F7 <TxtPlayer2Dash
+  $D215 >Txt1Player
+  $D219 <Txt1Player
+  $D224 >Txt2Players
+  $D228 <Txt2Players
+  $D233 >TxtConstruction
+  $D237 <TxtConstruction
+  $D245 >TxtNamcotLogo
+  $D249 <TxtNamcotLogo
+  $D254 >TxtCopyright
+  $D258 <TxtCopyright
+  $D266 >TxtAllRights
+  $D26A <TxtAllRights
+  $F012 >StageMaps
+  $F016 <StageMaps
+
+Raw operands (outside RAM/registers/ROM):
+
+CDL anomalies (code flag on bytes that do not decode):

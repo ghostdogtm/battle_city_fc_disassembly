@@ -1,0 +1,750 @@
+; ROM labels and directives for tools/disasm.py (CPU addresses $C000-$FFFF)
+; Formats: see README.md ("Label files")
+
+; ============================ modules ============================
+module C000 main ; copyright text, reset, main loop, construction mode, stage select, stage loop, demo
+module C44B screens ; hi-score screen, hidden message, GAME OVER screen
+module C642 play_ui ; demo player AI, construction cursor, lives / stage / enemy panels, PAUSE and GAME OVER sprites
+module C9B0 title ; title menu, stage select screen, base (eagle) drawing, curtain effect
+module CCD4 tally ; points screen after a stage, extra life, title screen drawing
+module D284 text ; strings, tile rows, small tables
+module D400 system ; NMI, random numbers, PPU on/off, cold boot, palettes, joypads
+module D5FB ppu ; name table addressing, PPU queue, map access, blocks, brick letters
+module D934 numbers ; score digits, hi-score, number to digits
+module DA2B sprites ; OAM drawing helpers, block tables
+module DB0B tanks ; engine sound, spawning, control, movement and drawing of tanks
+module E02E bullets ; bullet movement, drawing and firing, tanks marked on the map
+module E23B objects ; power-up, shields, base state, tank creation, stage enemy tables
+module E604 collision ; bullets against map, tanks and bullets; power-up effects
+module EA51 sound ; sound engine and sound data
+module F000 stages ; stage loader and the 36 stage maps
+
+; ============================ main ============================
+C000 CopyrightText
+text C000-C03F
+C040 BootSignature ; first 16 bytes are copied to RAM to tell a reset from a power-on; programmer credits
+text C040-C06F
+C070 Reset ; RESET and IRQ vector
+C095 TitleScreen ; draw the title, then run the menu
+C09C TitleAttractLoop ; scroll the title in, menu, demo, repeat
+C0A2 TitleMenuLoop ; the menu returns only when nobody pressed Start: demo, then the title again
+C0AE ConstructionMode ; stage editor: d-pad moves, A / B next / previous block, Start back to the menu
+C159 StageStart ; stage select screen (first stage only), then the stage itself
+C295 ResetVideo ; empty screen after the hi-score screen
+C2A2 IgnorePadsIfBaseLost ; clears both pads while the last explosion is shown
+C2B3 NewGame ; scores to 0, then NewGameVars
+C2BD NewGameVars ; lives, upgrades, stage 1; also used by the demo
+C2E6 UpdateGameObjects ; everything that moves, once per frame
+C31D AnimateWater ; swaps the water palette every 32 frames
+C331 InitStage ; tanks, timers, enemy list and right panel for stageNumber
+C3B5 DemoInit ; loads the demo stage with BATTLE CITY in bricks
+C41D DemoLoop ; plays until the stage is over; Start or Select goes to the menu
+
+; ============================ screens ============================
+C44B HiScoreScreen ; new hi-score in big brick digits, flashes until the melody ends
+C49C HiddenMessageScreen ; "THIS PROGRAM WAS WRITTEN BY OPEN-REACH WHO LOVES NORIKO" (see README for the input)
+C567 WaitAbout64Frames ; 1 to 64 frames: until frameCounter is a multiple of 64
+C575 HiddenMessageStarDrop ; a star grows and shrinks, then a drop falls down the screen
+C5B0 DrawStarFrame ; one frame; loopIndex = phase
+C5D9 GameOverScreen ; big GAME OVER until the melody ends or Start / Select
+C642 DemoPlayerAI ; fills the pads of both players: power-up first, then the enemies
+table C6C2-C6C5 4 ; pad value (direction + A + B) per tank direction
+C6C2 DemoPadByDir
+C6C6 DrawConstructionBlock ; blockType at the cursor
+C6D2 MoveConstructionCursor ; one block per press, with auto-repeat
+C71E ClearKillCounts ; both players, all tank types
+C728 IsStageOver ; Z clear = base lost, no enemies left or no lives left
+code C755-C7AA
+note C755 ; Unused (nothing calls it): on-screen zero page viewer. debugAddr = address, Select +1, B -1, A +16. Game Genie IIOKYXAZ calls it
+C755 DebugShowZeroPage
+C7AB ScrollTitleIn ; scrolls the title up; Start or Select skips it
+C7C8 DrawLives ; spare tanks of both players (lives - 1)
+C830 DrawLivesLabels ; IP / IIP above the lives
+C859 DrawStageFlag ; flag and stage number in the right panel
+C894 EnemyIconPos ; A = icon number -> X/Y = tile position in the right panel
+C8A2 DrawEnemyIcon ; A = icon number, even: draws two icons
+C8B1 EraseEnemyIcon ; A = icon number
+C8C0 DrawEnemyIcons ; all 20, two per row
+C8D0 ClampCursor ; keeps the construction cursor inside the field
+C8F9 DrawPause ; flashing PAUSE, five sprites
+C947 DrawGameOverSprites ; small GAME OVER text over the field
+C972 MoveGameOverSprites ; moves the text, hides it when the timer is over
+
+; ============================ title ============================
+C9B0 ClearField ; grey frame with an empty field of 26x26 tiles in mapBuffer
+C9C0 TitleMenu ; returns after about 10 seconds without a choice; otherwise jumps through MenuTable
+CA69 MenuTable
+CA6F Menu1Player
+CA74 Menu2Players
+CA76 MenuStartGame ; A = last enemy slot
+CA7E MenuConstruction
+CA85 SetMenuCursorY ; menuChoice -> y of the tank cursor
+CA91 DrawStageNumber ; "STAGE nn" on the closed curtain
+CAF5 DrawBaseBrickWall ; intact eagle with brick walls
+CB5D DrawBaseOnly ; intact eagle, walls untouched (after construction)
+CB9E DrawBaseSteelWall ; intact eagle with steel walls (shovel)
+CC08 DrawBaseDestroyed ; broken eagle, the walls stay
+CC27 SendAttributes ; attrBuffer to the PPU, one byte per frame
+CC5C SendMapRow ; Y = row: one row of the map, or of curtainTile, through the queue
+CC90 CurtainClose ; grey rows from the top and the bottom to the middle
+CCB2 CurtainOpen ; shows the map from the middle to the top and the bottom
+
+; ============================ tally ============================
+CCD4 TallyScreen ; counts the kills of both players line by line, bonus for the better player
+CEF7 DrawTallyScreen ; all fixed texts, scores and arrows, in name table $2800
+D0B8 DrawTallyTanks ; the four enemy types between the arrows, sprites: needed in every frame
+D0D9 SetTallyAttributes ; red and yellow areas
+D130 DrawTallyTank ; A = tile, Y = y position
+D138 CheckExtraLife ; one extra life per player at 20000 points
+D16A ShowTitleScreen ; empty upper screen, title palette; the title itself is in name table $2800
+D17F DrawTitleScreen ; title and menu in name table $2800
+D276 WaitFramesTally ; X = frames
+
+; ============================ text ============================
+D284 TxtWrittenBy
+include D284-D36C text/strings1.inc
+D28F TxtNamcotLogo
+D299 TxtBattle
+D2A0 TxtCity
+D2A5 TxtPlayer1Dash
+D2A8 TxtPlayer2Dash
+D2AB TxtPlayer1Lives
+D2AE TxtPlayer2Lives
+D2B1 TxtHiDash
+D2B5 TxtHiscoreBig
+D2BD TxtHiScore
+D2C6 Txt1Player
+D2CF Txt2Players
+D2D9 TxtPlayer1
+D2E2 TxtPlayer2
+D2EB TxtConstruction
+D2F8 TxtCopyright
+D30F TxtThisProgramWas
+D320 TxtAllRights
+D334 TxtOpenReach
+D33F TxtDot
+D341 TxtLifeIcon
+D343 TxtGame
+D348 TxtOver
+D34D TxtWhoLovesNoriko
+D35E TxtPts
+D362 TxtEnemyIcon
+D365 TxtFlagTop
+D368 TxtFlagBottom
+D36B TxtEnemyIconGone
+D36D RowBaseBrick1
+D374 RowBaseBrick2
+D37B RowBaseBrick3
+D382 RowBaseBrick4
+D389 RowBaseSteel1
+D390 RowBaseSteel2
+D397 RowBaseSteel3
+D39E RowBaseSteel4
+D3A5 RowEagleTop
+D3A8 RowEagleBottom
+D3AB RowEagleLostTop
+D3AE RowEagleLostBottom
+D3B1 TxtArrowLeft
+include D3B1-D3D0 text/strings2.inc
+D3B3 TxtArrowRight
+D3B5 TxtTotal
+D3BB TxtLine
+D3C4 TxtBonus
+D3CB TxtStage
+D3D1 KillPoints ; points / 10 per tank type, BCD
+table D3D1-D3D4 4
+D3D5 CursorDirX ; x step per direction (up, left, down, right)
+table D3D5-D3D8 4
+D3D9 CursorDirY
+table D3D9-D3DC 4
+fill D3DD-D3FF
+
+; ============================ system ============================
+D400 Nmi ; NMI vector
+D44D Random ; -> A
+D467 PpuOn ; waits for vblank, then NMI on; the NMI switches rendering on
+D470 PpuOff ; NMI and rendering off after the current frame
+D47E ClearMapBuffers ; mapBuffer and attrBuffer
+D491 ColdBoot ; after power-on and reset: variables, palettes, both name tables, sound
+D4E3 WriteBootSignature ; copies the first 16 bytes of BootSignature to RAM
+D4EF CheckBootSignature ; A = 1 when the signature is in RAM (warm reset: hi-score is kept)
+D502 LoadPalettes ; sprite palettes and background set 0
+D50E LoadBgPalette ; A = background palette set 0..8
+D53E LoadSpritePalette ; SpritePalettes to $3F10
+D555 SpritePalettes
+table D555-D564 4
+D565 BgPalettes ; 9 sets of 16 bytes
+table D565-D5F4 16
+D5F5 WaitVblankFlag ; polls PPUSTATUS, for use without NMI
+D689 ReadPads ; standard and expansion port pads of both players -> padHeld, padNew
+
+; ============================ ppu ============================
+D5FB TilePosToMapAddr ; X/Y tile position -> A:Y = address in mapBuffer
+D612 SetBlockPalette ; X/Y = tile position, spriteAttr = palette 0-3 of its 2x2 tiles; also to the PPU queue
+D635 SetAttributeBits ; the same in attrBuffer only; Y = index of the changed byte
+D684 ShiftInAttr ; A = A * 4 + spriteAttr
+D6B3 DrawText ; strPtr = string, X/Y = tile position; also stored in mapBuffer
+D6DD DrawTextBiased ; the same with tileBias added to every tile below $80, PPU queue only
+D706 PixelToMapPtr ; X/Y = pixels -> strPtr = address in mapBuffer, Y = 0
+D709 TileToMapPtr ; X/Y = tile position -> strPtr, Y = 0
+D713 PixelToTile ; X/Y / 8
+D71E SetPixelMask ; X/Y = pixels -> strPtr and tmp0 = bit of the brick quarter
+D725 QuarterMask ; tmp0 = bit of the 4x4 quarter of the tile at pixelX/pixelY
+D73C TestBrickQuarter ; Z set = this quarter is empty; tiles from $10 on always count as full
+D743 ClearBrickQuarter ; removes the quarter, map and screen
+D74D ClearQuarterInMap ; removes the quarter in mapBuffer only
+code D75C-D763
+note D75C ; Unused (nothing calls it): sets a brick quarter through the PPU queue
+D75C SetBrickQuarter
+D764 SetQuarterInMap ; adds a quarter in mapBuffer only
+D771 WriteMapTileToPpu ; directly, rendering must be off
+D784 PutTile ; A = tile at (strPtr),Y: map buffer and PPU queue
+D7AA AddToStrPtr ; strPtr += A
+D7B4 SendMapToPpu ; whole name table, rendering must be off
+D7CC FillFieldFrame ; grey border, empty field
+D80B DrawBlock ; A = block type, X/Y = pixel position
+D85E DrawBrickLetter ; A = character: 8x8 font glyph drawn with brick quarters
+D86F @findGlyph
+D87A @readGlyph
+D8D2 DrawBrickText ; txtPtr = string, posX/posY = pixels
+D8D6 @next
+D8F5 @done
+D8F6 WaitFrame ; until the next NMI
+D8FD FlushPpuQueue ; called by NMI; record: hi, lo, tiles..., $FF
+
+; ============================ numbers ============================
+D934 SkipLeadingZeros ; Y = digits in zero page, X = column of the first digit -> strPtr, X
+D951 DrawHiScoreBig ; hi-score in brick digits
+D97D UpdateHiScore ; Y = 0 no new hi-score, 1 player 1, $FF player 2
+D99E @checkPlayer2
+D9BE AddPoints ; pointDigits is added to score number X (0/1 players, 2/3 line of the tally)
+D9E1 BcdToPoints ; A = BCD, points / 10; 0 means 1000 points
+D9FE ClearScore ; X = zero page address of the 7 digits
+DA13 ByteToPoints ; A = 0..99 -> pointDigits
+
+; ============================ sprites ============================
+DA2B DrawSprite ; 8x16 sprite, X/Y = position, spriteTile, spriteAttr; goes behind trees
+DA64 DrawBulletSprite ; A = direction, X/Y = position
+DA73 DrawTankSprite ; A = direction, X/Y = position, spriteTile = tile of the type
+DA7B DrawSprite16 ; two 8x16 sprites
+DA93 HideUnusedSprites ; called by NMI; also reverses oamStep, so the sprite order changes every frame
+DAAF Sign ; flags of a subtraction -> A = 0, 1 or $FF
+DABB BlockPalettes ; background palette per block type
+table DABB-DACA 16
+DACB BlockTiles ; 4 tiles per block type
+table DACB-DB0A 4
+
+; ============================ tanks ============================
+DB0B UpdateEngineSound ; starts or stops the sound of moving players
+DB38 IsPlayerMoving ; X = player -> A = 1 when the pad is held and the tank exists
+DB48 UpdateEnemySpawn ; a new enemy in a free slot every spawnInterval frames
+DB75 PlayerControl ; pads -> direction and state of the player tanks; runs in 3 of 4 frames
+DB83 @player
+DBE7 @setDir
+DBED @nextPlayer
+DBF0 TankNone ; empty state handler (RTS)
+DBF1 UpdateTanks ; players move in 3 of 4 frames, fast enemies in every frame, the others in every second one
+DC3D RunTankState ; jumps through TankStateTable
+DC52 TankStateHalt ; short stop after a blocked move or a released pad; on ice players slide until slideTimer is used up
+DC7C TankStateMove ; enemies may choose a new target where 8x8 tiles meet
+DC97 TankMoveStep ; one pixel forward when both corners of the front edge are free
+DD11 TankBlocked ; enemies stop or turn round, players only move their tracks
+DD29 TankAnimateTrack ; toggles the track picture
+DD30 TankReverse ; TANK_TURN on a tile corner, and the opposite direction
+DD48 TankStateTurn ; random turn or a new target
+DD6E ProbeEdgeX ; A = x: one pixel less on the right and lower edge
+DD76 ProbeEdgeY ; the same for y
+DD7E TankStateToPlayer1 ; steer to player 1
+DD89 TankStateToPlayer2 ; steer to player 2
+DD94 TankStateToBase ; steer to the eagle
+noimm DD94 DD98
+DD9C TankSteer ; new state from DirToTarget
+DDA2 DirToTarget ; direction from tank X to targetX/targetY
+DDEA TankStateExplode ; 7..1: explosion phases, then a life is lost or enemiesLeft drops
+DE46 StartGameOverSprites ; GAME OVER for one player; the other one plays on
+DE55 TankStateSpawn1 ; first half of the spawn star
+DE64 TankStateSpawn2 ; second half, then the tank appears
+DE72 ChooseEnemyTarget ; random at first, later the players, finally the base
+DEA6 DrawTanks ; all slots, also the menu and construction cursor
+DEB8 DrawTankState ; jumps through TankDrawTable
+DECD DrawTankExplodeSmall ; states $70-$50
+DEE2 DrawExplosionByState ; A = state, X/Y = position: phase 0-2 = 7 - state / 16
+DEF0 DrawExplosionTile ; A = tile offset 0, 4 or 8
+DEFD DrawTankPoints ; state $10: 100-400 points, or an explosion when the type is 0 (player, grenade)
+DF33 DrawTankExplodeEnd ; state $20
+DF46 DrawTankExplodeBig ; states $40 and $30: 32x32 pixels
+DF99 BigExplosionTile ; A = quarter 0-3 -> spriteTile, X/Y = tank position
+DFB6 DrawTankNormal ; palette by type, armour and power-up flag; a stunned player blinks
+E003 ArmorColors ; palettes of an armoured tank by remaining hits, alternating
+table E003-E00A 8
+E00B DrawTankSpawnStar ; picture by the phase counter
+
+; ============================ bullets ============================
+E02E UpdateBullets ; all 10 slots
+E03C RunBulletState ; jumps through BulletStateTable
+E051 BulletStateFly ; one step, fast bullets two
+E063 BulletStep ; 2 pixels in direction Y
+E076 BulletStateExplode ; three phases of 3 frames
+E08C FireBullet ; X = tank
+E0D8 DrawBullets ; all 10 slots
+E0E6 DrawBulletState ; jumps through BulletDrawTable
+E0FB DrawBulletFlying ; state $40
+E112 DrawBulletExplosion ; states $30-$10: the small tank explosion
+E122 PlayerFire ; A or B; from two stars on a flying bullet moves to slot 8 / 9 and a second one is fired
+E162 EnemyFire ; random, not while the clock is running
+E181 MarkTanksOnMap ; sets bit 7 of the map tiles under the tanks so that they block each other
+E1F3 MarkMapTile ; sets bit 7 of the map tile at strPtr + Y
+E1FA UnmarkTanksOnMap ; removes the marks of MarkTanksOnMap
+E234 UnmarkMapTile ; clears bit 7
+
+; ============================ objects ============================
+E23B DrawPowerup ; blinking power-up, or 500 points after it was taken
+E27C DrawShields ; shield timers and sprites of both players
+E2A9 UpdateBase ; shovel timer and the explosion of the base
+E306 BaseExplosionTable
+words E306-E311
+E312 BaseExplosion1 ; small, phase 1
+E317 BaseExplosion2 ; small, phase 2
+E31C BaseExplosion3 ; small, phase 3
+E31E DrawBaseExplosionSmall ; A = tile
+E322 DrawSprite16Tile ; A = tile, X/Y = position
+E328 DrawBaseExplosionPart ; A = tile of one quarter
+E32E BaseExplosion4 ; big, phase 1
+E336 BaseExplosion5 ; big, phase 2
+E33E DrawBaseExplosionBig ; four quarters
+E363 SpawnTank ; X = tank slot
+E3B8 InitTankType ; X = slot, end of the spawn star: first state, type, armour, shield
+E409 ClearBullets ; all slots free
+E413 ClearTanks ; all slots free
+E420 SetTankState ; A = new state, the direction is kept
+E42B LoadEnemyGroups ; counts of the 4 enemy groups of the stage
+E451 PadToDir ; A = pad -> direction 0..3, $FF = none
+E46C DirX ; x step per direction (up, left, down, right)
+table E46C-E46F 4
+E470 DirY
+table E470-E473 4
+E474 EnemySpawnX
+table E474-E476 3
+E477 EnemySpawnY
+table E477-E479 3
+E47A PlayerSpawnX
+table E47A-E47B 2
+E47C PlayerSpawnY
+table E47C-E47D 2
+E47E InitialTankState ; per slot, after the spawn star
+table E47E-E485 8
+E486 SteerTable ; new state by the signs of dy (row) and dx (column); second half prefers the x axis
+table E486-E497 3
+E498 TankStateTable
+words E498-E4B7
+E4B8 TankDrawTable
+words E4B8-E4D7
+E4D8 BulletStateTable
+words E4D8-E4E1
+E4E2 BulletDrawTable
+words E4E2-E4EB
+E4EC StageEnemyTypes ; tank types of the 4 enemy groups, stages 1-35
+include E4EC-E577 stages/enemy_types.inc 4
+E578 StageEnemyCounts ; number of tanks in the 4 groups, stages 1-35
+include E578-E603 stages/enemy_counts.inc 4
+
+; ============================ collision ============================
+E604 BulletsVsMap ; two points across the front of every flying bullet; slow ones are tested every second frame
+E693 HitMapAt ; X/Y = pixels, then HitMapTile
+E69A HitMapTile ; A = 0 stop, 1 = the second point of the bullet front is tested too
+E70C BulletsVsTanks ; enemy bullets - players, player bullets - enemies, player bullets - other player
+E8BA TankPoints ; points / 10 per enemy type, BCD
+table E8BA-E8BD 4
+E8BE CreatePowerup ; random place away from the players, random type; the old one disappears
+E8FA RandomPowerup ; 8 entries: tank and grenade types weigh different
+table E8FA-E901 8
+E902 RandomPowerupPos ; A = 0..3 -> pixel position (6 * A + 6) * 8
+E910 BulletsVsBullets ; bullets of different tanks delete each other; one of them must be a player's
+E972 CheckPowerupPickup ; 500 points and the effect; X = player in the effect routines
+E9E2 PowerupTable
+words E9E2-E9EF
+E9F0 PowerupHelmet ; shield for 10 seconds
+E9F5 PowerupClock ; enemies stand still for 10 seconds
+E9FB PowerupShovel ; steel walls for 20 seconds, if the base is intact
+EA07 PowerupStar ; next upgrade, up to three stars
+EA17 PowerupGrenade ; destroys all enemies in play, without points
+EA3E PowerupTank ; one more life
+EA48 PowerupGun ; type 6, unused: has a picture (a pistol) but no effect, never chosen by RandomPowerup
+EA49 BulletAcrossY ; |y| offset per direction across the flight path
+table EA49-EA4C 4
+EA4D BulletAcrossX
+table EA4D-EA50 4
+
+; ============================ sound ============================
+EA51 SoundInit ; APU on, all sounds off
+EA7E SoundUpdate ; called by NMI
+EB1D SoundSequenceLoop ; second pass: reads the data of every started sound
+EB2E SoundNext ; next record
+EB42 SoundCountdown ; the current note goes on
+EB4F SoundStart ; header: channel, registers 0, 1, 3, for the noise channel also 2
+EB85 SoundContinue ; note over
+EB88 SoundReadCommand ; < $60 note, $60 hold, $61-$E7 length, from $E8 on commands
+EBE6 SoundCommandTable ; commands $E8-$F9
+words EBE6-EC09
+EC0A SndCmdEnd ; stops the sound
+EC21 SndCmdDuty ; not used by the data
+code EC21-EC32
+EC33 SndCmdVolume ; constant volume bit and volume
+EC45 SndCmdEnvelope ; not used by the data
+code EC45-EC56
+EC57 SndCmdSweep ; not used by the data
+code EC57-EC60
+EC61 SndCmdLength ; not used by the data
+code EC61-EC6A
+EC6B SndCmdReg0 ; all of register 0
+EC75 SndCmdClearLoops ; loop counters to 0
+EC81 SndCmdLoop0 ; n, position: jump until the part was played n times
+EC85 SndCmdLoop1 ; same with the second counter
+bitskip EC87
+EC88 SndCmdLoop2 ; same with the third counter
+EC8A SndLoopCheck ; X = loop counter
+EC99 SndCmdSkip ; loop done: skip the position byte
+ECA5 SndCmdJump ; continue at the position that follows
+ECAF GetSoundData ; sndIndex -> sndDataPtr
+ECBE ReadSoundByte ; next data byte -> A
+ECD0 JumpInline ; A = index, the word table follows the JSR
+ECE6 NotePeriods ; timer values of octave 0, A to G#
+table ECE6-ECFD 2
+dbyt ECE6-ECFD
+ECFE SoundTable
+words ECFE-ED35
+fill EF75-EFFF
+
+; ============================ stages ============================
+F000 LoadStage ; A = stage number, $FF = demo stage
+F07A StageMaps ; 13 rows of 7 bytes, one block type per 4 bits (the 14th is not shown)
+include F07A-FD45 stages/maps.inc 7
+data FD46-FD4F
+note FD50 ; Never read by the game: ASCII picture, 16 rows of 32 characters, two groups of three kanji: "Ookubo" and "Utakawa" (Udagawa)
+FD50 KanjiArt
+text FD50-FF4F
+FF50 FreeSpace ; filler up to the vectors
+fill FF50-FFF9
+
+; --- sound data (SoundTable order) ---
+EE2C SndPause
+ED36 SndStageStart1
+ED3C SndStageStart1Loop1
+ED42 SndStageStart1Loop2
+ED48 SndStageStart1Loop3
+ED4E SndStageStart1Loop4
+ED5D SndStageStart2
+ED64 SndStageStart2Loop1
+ED6B SndStageStart2Loop2
+ED72 SndStageStart2Loop3
+ED76 SndStageStart2Loop4
+ED7A SndStageStart2Loop5
+ED81 SndStageStart2Loop6
+ED88 SndStageStart3
+ED8F SndStageStart3Loop1
+ED96 SndStageStart3Loop2
+ED9D SndStageStart3Loop3
+EDA1 SndStageStart3Loop4
+EDA5 SndStageStart3Loop5
+EDAC SndStageStart3Loop6
+EE9F SndExtraLife1
+EEAE SndExtraLife2
+EE19 SndPowerupTaken
+EDB3 SndBigExplosion
+EDD5 SndUnused08
+EE48 SndPowerupAppears
+EE03 SndEnemyExplosion
+EDF4 SndBaseLost
+EE5E SndHitBrick
+EE56 SndHitSteel
+EE67 SndHitArmor
+EE12 SndShot
+EE95 SndIce
+EE8C SndEnginePlayer
+EE91 SndEnginePlayerLoop1
+EE82 SndEngineIdle
+EE87 SndEngineIdleLoop1
+EE73 SndTally1
+EE7A SndTally2
+EEC1 SndHiScore1
+EEC6 SndHiScore1Loop1
+EECC SndHiScore1Loop2
+EED1 SndHiScore1Loop3
+EEDF SndHiScore2
+EEE3 SndHiScore2Loop1
+EEE9 SndHiScore2Loop2
+EEEE SndHiScore2Loop3
+EF0A SndHiScore3
+EF3C SndGameOver1
+EF4F SndGameOver2
+EF62 SndGameOver3
+EE3A SndBonus
+data ED36-EF74
+
+; --- stage maps ---
+F0D5 Stage02
+F130 Stage03
+F18B Stage04
+F1E6 Stage05
+F241 Stage06
+F29C Stage07
+F2F7 Stage08
+F352 Stage09
+F3AD Stage10
+F408 Stage11
+F463 Stage12
+F4BE Stage13
+F519 Stage14
+F574 Stage15
+F5CF Stage16
+F62A Stage17
+F685 Stage18
+F6E0 Stage19
+F73B Stage20
+F796 Stage21
+F7F1 Stage22
+F84C Stage23
+F8A7 Stage24
+F902 Stage25
+F95D Stage26
+F9B8 Stage27
+FA13 Stage28
+FA6E Stage29
+FAC9 Stage30
+FB24 Stage31
+FB7F Stage32
+FBDA Stage33
+FC35 Stage34
+FC90 Stage35
+FCEB StageDemo ; attract mode; loaded as stage $FF
+; ============================ local labels of the longer routines ============================
+C0BE @start
+C0FC @readPad
+C111 @nextBlock
+C120 @checkB
+C12F @previousBlock
+C13E @checkHeld
+C144 @draw
+C147 @checkStart
+C150 @leave
+C172 @selectLoop
+C191 @stageUp
+C1A4 @checkB
+C1B6 @stageDown
+C1C5 @selected
+C1E2 @ownStage
+C1E5 @showStage
+C1F9 @playLoop
+C203 @drawObjects
+C21B @checkEnd
+C238 @endLoop
+C269 @checkLoop
+C273 @checkGameOver
+C283 @gameOver
+C292 @toTitle
+C34A @player2
+C353 @enemies
+C39C @byStageNumber
+C39E @spawnTime
+C43F @toMenu
+C646 @player
+C65E @enemy1
+C674 @enemy2
+C68A @enemy3
+C6A0 @noTarget
+C6A5 @dirToPad
+C6AB @setPad
+C6BD @next
+C6E1 @notHeld
+C6E5 @checkRepeat
+C6FB @repeat
+C704 @move
+C737 @lost
+C74F @over
+C752 @playing
+C9F5 @draw
+CA17 @checkSecretB
+CA25 @wrapChoice
+CA2F @checkTimeout
+CA3D @checkStart
+CA52 @runChoice
+CCFA @line
+CD10 @countLoop
+CD40 @player2
+CD5E @drawCounts
+CDD8 @wait
+CDE4 @nextLine
+CDF4 @totals
+CE1F @bonus
+CE2B @checkBase
+CE32 @bonus1
+CE8D @bonus2
+CEE5 @end
+D14F @player2
+D161 @sound
+D651 @upperLeft
+D656 @lowerHalf
+D660 @lowerLeft
+D662 @merge
+D693 @pad
+D697 @button
+D88B @readLine
+D897 @drawLine
+D89E @drawDot
+D8B1 @noDot
+D8B4 @nextDot
+D905 @record
+D917 @tile
+D929 @write
+D92F @done
+D981 @compare1
+D98F @different1
+D993 @copy1
+D9A0 @compare2
+D9AE @different2
+D9B2 @copy2
+DB24 @notRunning
+DB32 @start
+DB4F @timeOver
+DB57 @findSlot
+DB6C @nextSlot
+DB81 @run
+DB94 @checkSlide
+DB9D @readPad
+DBA6 @halt
+DBB4 @move
+DBC7 @turn
+DC03 @tank
+DC18 @enemy
+DC25 @checkSpeed
+DC35 @run
+DC38 @next
+DC6B @countDown
+DCDF @corner2
+DD04 @free
+DD5E @turnRight
+DD63 @setDir
+DD6A @newTarget
+DDD4 @enemy
+DDDB @preferX
+DDE4 @preferY
+DDE6 @readTable
+DE02 @nextState
+DE04 @setState
+DE07 @exploded
+DE15 @enemy
+DE18 @noLives
+DE34 @player2
+DE7F @notBase
+DE8E @players
+DE9B @toPlayer2
+DEA0 @toPlayer1
+DEA2 @setState
+DF23 @noPoints
+DF2E @done
+DFCD @armor
+DFDD @player
+DFE8 @playerPalette
+DFE9 @draw
+E099 @fire
+E0CE @fast
+E0D3 @fastAndSteel
+E126 @player
+E15A @fire
+E15D @next
+E185 @tank
+E1C1 @notOnIce
+E1C9 @mark
+E1DD @checkRows
+E1EE @next
+E1FE @tank
+E224 @checkRows
+E22F @next
+E24E @points
+E259 @blink
+E26C @draw
+E280 @player
+E28E @draw
+E2A4 @next
+E2BD @checkBlink
+E2CF @brick
+E2D2 @explosion
+E37C @enemy
+E389 @position
+E3A1 @withPowerup
+E3A9 @start
+E3CB @findGroup
+E3D7 @takeFromGroup
+E3E6 @byStageNumber
+E3E8 @enemyType
+E3FA @addPowerup
+E402 @setType
+E608 @bullet
+E61D @test
+E65F @point2
+E68B @next
+E6C6 @notEagle
+E6EB @normalBullet
+E6FA @breakBrick
+E700 @solid
+E709 @stop
+E710 @player
+E71A @nextPlayerJmp
+E71D @enemyBullets
+E721 @enemyBullet
+E75F @playerHit
+E772 @nextEnemyBullet
+E77A @nextPlayer
+E782 @enemy
+E78C @nextEnemyJmp
+E78F @playerBullets
+E793 @playerBullet
+E79C @checkFlying
+E7AA @checkDistance
+E7E2 @checkArmor
+E7F2 @enemyDestroyed
+E813 @killedBy2
+E815 @addScore
+E82D @nextPlayerBullet
+E834 @nextEnemy
+E83F @friendlyFire
+E843 @target
+E84D @nextTargetJmp
+E850 @friendBullets
+E854 @friendBullet
+E8A0 @stun
+E8B1 @nextFriendBullet
+E8B5 @nextTarget
+E914 @bullet
+E928 @other
+E969 @nextOther
+E96D @next
+E97E @player
+E9CA @runEffect
+E9DD @next
+EA20 @enemy
+EA35 @next
+EA88 @pauseOnly
+EA8C @clearBusy
+EAA1 @writeLoop
+EABD @useChannel
+EAD8 @copyRegister
+EAE3 @nextRecord
+EAF8 @silenceLoop
+EB0A @nextChannel
+EB9E @note
+EBB4 @octaveDown
+EBBB @setPeriod
+EBD7 @setCounter
+EBE1 @command
+F009 @wrap
+F010 @findMap
+F01A @skipMap
+F026 @start
+F036 @row
+F03D @block
+F04E @highNibble
+F054 @draw
+note CE81 ; Both writes start sounds 28 and 29, which do not exist: they land in the first sound record (pause) and do no harm
+note CEDC ; See $CE81
+note D926 ; Two QUEUE_END in a row: not the end, tile $FF is written

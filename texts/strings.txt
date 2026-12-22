@@ -1,0 +1,46 @@
+; Battle City texts. Edit, then: python tools/text_tool.py import, assemble.bat (or: make texts)
+;
+; Characters: A-W, Y, 0-9, space, "-", ".", "!". The font has no X and Z: their tiles hold other pictures.
+; {P1} {P2} = Roman I and II of the players, {C} = copyright sign, {$41} = any tile of the background table by number.
+; "at column,row" is the place of the first character (32 columns, 30 rows); pixels for brick letters (256 x 240).
+; "at center,row" computes the column. TxtBattle, TxtCity: title, then demo; TxtBonus: player 1, then player 2.
+; Colours belong to areas of the screen and do not move with a text.
+; New letters: draw the tile (gfx/sheet_00.png, lower half) and name it before the texts, e.g.   char Z = $80
+; "max" is the room at the original place. All texts together may grow by 35 bytes.
+; Brick letters are 32 pixels wide and are built from the same font (tiles below $80 only).
+; Not here because they are graphics: the Namco logo, PAUSE, GAME OVER in the field and STAGE before a stage.
+
+TxtWrittenBy      = "WRITTEN BY" at 8,10                        ; max 24: hidden message, line 2
+TxtBattle         = "BATTLE" at 26,46 26,70                     ; max 7: title and demo, brick letters
+TxtCity           = "CITY" at 60,86 60,120                      ; max 6: title and demo, brick letters
+TxtPlayer1Dash    = "{P1}-" at 2,3                              ; max 2: title, before the score of player 1
+TxtPlayer2Dash    = "{P2}-" at 21,3                             ; max 2: title, before the score of player 2
+TxtHiDash         = "HI-" at 11,3                               ; max 3: title, before the hi-score
+TxtHiscoreBig     = "HISCORE" at 16,50                          ; max 7: new hi-score screen, brick letters
+TxtHiScore        = "HI-SCORE" at 8,3                           ; max 10: points screen; the colour changes after 8 characters
+Txt1Player        = "1 PLAYER" at 11,17                         ; max 21: title menu
+Txt2Players       = "2 PLAYERS" at 11,19                        ; max 21: title menu
+TxtPlayer1        = "{P1}-PLAYER" at 3,7                        ; max 12: points screen, left
+TxtPlayer2        = "{P2}-PLAYER" at 21,7                       ; max 11: points screen, right
+TxtConstruction   = "CONSTRUCTION" at 11,21                     ; max 21: title menu
+TxtCopyright      = "{C} 1980 1985 NAMCO LTD." at 4,25          ; max 28: title
+TxtThisProgramWas = "THIS PROGRAM WAS" at 8,8                   ; max 24: hidden message, line 1
+TxtAllRights      = "ALL RIGHTS RESERVED" at 6,27               ; max 26: title
+TxtOpenReach      = "OPEN-REACH" at 8,12                        ; max 24: hidden message, line 3
+TxtDot            = "."                                         ; max 1: hidden message, line 5: drawn 5 times
+TxtGame           = "GAME" at 60,70                             ; max 6: GAME OVER screen, brick letters
+TxtOver           = "OVER" at 60,120                            ; max 6: GAME OVER screen, brick letters
+TxtWhoLovesNoriko = "WHO LOVES NORIKO" at 8,14                  ; max 24: hidden message, line 4
+TxtPts            = "PTS"                                       ; max 4: points screen
+TxtTotal          = "TOTAL" at 6,23                             ; max 6: points screen
+TxtBonus          = "BONUS!" at 3,25 22,25                      ; max 10: points screen, 2 players
+TxtStage          = "STAGE" at 12,5                             ; max 6: points screen
+
+; Numbers drawn next to the texts: the place of the first of 6 digits (right-aligned)
+NumTitleScore1    at 4,3                                        ; title: score of player 1
+NumTitleHiScore   at 14,3                                       ; title: hi-score
+NumTitleScore2    at 23,3                                       ; title: score of player 2
+NumHiScore        at 18,3                                       ; points screen: hi-score
+NumStage          at 14,5                                       ; points screen: stage number
+NumScore1         at 5,9                                        ; points screen: score of player 1
+NumScore2         at 23,9                                       ; points screen: score of player 2
